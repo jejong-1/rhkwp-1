@@ -42,11 +42,9 @@ if 'problem' not in st.session_state:
 def generate_new_problem():
     func_type = random.choice(['direct', 'inverse'])
     if func_type == 'direct':
-        a_options = [1, 2, 0.5, 1/3, 3, 4, 5]
+        a_options = [1, 2, 3, 4, 5] 
         a = random.choice(a_options)
-        if a == 1/3: st.session_state.problem = {'type': 'direct', 'a': a, 'latex': r"y = \frac{1}{3}x"}
-        elif a == 0.5: st.session_state.problem = {'type': 'direct', 'a': a, 'latex': r"y = \frac{1}{2}x"}
-        else: st.session_state.problem = {'type': 'direct', 'a': int(a), 'latex': f"y = {int(a)}x"}
+        st.session_state.problem = {'type': 'direct', 'a': a, 'latex': f"y = {a}x"}
     else:
         a_options = [24, 30, 36, 40, 48, 60, 72, 80, 100, 120]
         a = random.choice(a_options)
@@ -91,8 +89,8 @@ else:
     for x in range(1, GRID_RANGE + 1):
         if prob['type'] == 'direct':
             y = prob['a'] * x
-            if 1 <= y <= GRID_RANGE and abs(y - round(y)) < 1e-9:
-                correct_coords_set.add((round(x), round(y)))
+            if 1 <= y <= GRID_RANGE:
+                correct_coords_set.add((x, int(y)))
         elif prob['type'] == 'inverse':
             if x != 0 and prob['a'] % x == 0:
                 y = prob['a'] / x
