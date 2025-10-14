@@ -13,7 +13,7 @@ st.write("정답과 일치하는 점은 **초록색**으로, 그래프의 모양
 st.markdown("---")
 
 # --- 좌표평면 객체 생성 함수 (4사분면 버전) ---
-def create_grid_objects(size=700, grid_range=20, padding=40):
+def create_grid_objects(size=700, grid_range=30, padding=40):
     half_range = grid_range // 2
     origin_x, origin_y = size / 2, size / 2
     graph_size = size - 2 * padding
@@ -31,7 +31,7 @@ def create_grid_objects(size=700, grid_range=20, padding=40):
     objects.append({"type": "line", "x1": padding, "y1": origin_y, "x2": size - padding, "y2": origin_y, "stroke": "black", "strokeWidth": 2})
     objects.append({"type": "line", "x1": origin_x, "y1": padding, "x2": origin_x, "y2": size - padding, "stroke": "black", "strokeWidth": 2})
 
-    # 좌표 숫자
+    # 좌표 숫자 (5단위로 표시)
     for i in range(-half_range, half_range + 1, 5):
         if i == 0: continue
         # X축 숫자
@@ -44,17 +44,17 @@ def create_grid_objects(size=700, grid_range=20, padding=40):
     
     return objects
 
-# --- 문제 생성 및 관리 (음수 계수 추가) ---
+# --- 문제 생성 및 관리 ---
 if 'problem' not in st.session_state:
     st.session_state.problem = {}
 def generate_new_problem():
     func_type = random.choice(['direct', 'inverse'])
     if func_type == 'direct':
-        a_options = [1, 2, 3, -1, -2, -3]
+        a_options = [1, 2, 3, 4, 5, 6, 7]
         a = random.choice(a_options)
         st.session_state.problem = {'type': 'direct', 'a': a, 'latex': f"y = {a}x"}
     else:
-        a_options = [24, 36, 48, 60, -24, -36, -48, -60]
+        a_options = [60, 72, 80, 90, 96, 100, 120]
         a = random.choice(a_options)
         st.session_state.problem = {'type': 'inverse', 'a': a, 'latex': f"y = \\frac{{{a}}}{{x}}"}
 if not st.session_state.problem:
@@ -71,7 +71,9 @@ st.header("1. 함수 확인하기")
 st.latex(st.session_state.problem['latex'])
 
 # --- 캔버스 설정 ---
-CANVAS_SIZE, GRID_RANGE, PADDING = 700, 20, 40
+CANVAS_SIZE = 700
+GRID_RANGE = 30
+PADDING = 40
 CELL_SIZE = (CANVAS_SIZE - 2 * PADDING) / GRID_RANGE
 HALF_GRID = GRID_RANGE // 2
 CANVAS_CENTER_X, CANVAS_CENTER_Y = CANVAS_SIZE / 2, CANVAS_SIZE / 2
@@ -94,7 +96,7 @@ else:
     st.header("3. 정답 확인")
     prob = st.session_state.problem
     
-    # 1. 정답 좌표 계산 (음수 범위 포함)
+    # 1. 정답 좌표 계산
     correct_coords_set = set()
     for x in range(-HALF_GRID, HALF_GRID + 1):
         if x == 0: continue
@@ -108,7 +110,7 @@ else:
                 if -HALF_GRID <= y <= HALF_GRID:
                     correct_coords_set.add((x, int(y)))
 
-    # 2. 사용자 점을 수학 좌표로 변환 (중심 원점 기준)
+    # 2. 사용자 점을 수학 좌표로 변환
     user_coords_set = set()
     if st.session_state.user_drawing and st.session_state.user_drawing["objects"]:
         user_points_raw = st.session_state.user_drawing["objects"][len(grid_objects):]
@@ -124,7 +126,6 @@ else:
 
     # 4. 점 객체 생성
     final_points = []
-    # (좌표 변환 함수)
     to_canvas_coords = lambda x, y: (CANVAS_CENTER_X + x * CELL_SIZE, CANVAS_CENTER_Y - y * CELL_SIZE)
     
     for x, y in matched_coords:
@@ -137,7 +138,7 @@ else:
         cx, cy = to_canvas_coords(x, y)
         final_points.append({"type": "circle", "left": cx, "top": cy, "radius": 7, "fill": "#007bff", "originX": "center", "originY": "center"})
 
-    # 5. 선 객체 생성 (반비례 곡선 분리)
+    # 5. 선 객체 생성
     graph_lines = []
     
     def draw_lines_for_sorted_coords(coords):
@@ -151,7 +152,6 @@ else:
     if prob['type'] == 'direct':
         draw_lines_for_sorted_coords(sorted(list(correct_coords_set)))
     elif prob['type'] == 'inverse':
-        # 양수, 음수 부분 나눠서 그림
         pos_coords = sorted([p for p in correct_coords_set if p[0] > 0])
         neg_coords = sorted([p for p in correct_coords_set if p[0] < 0])
         draw_lines_for_sorted_coords(pos_coords)
